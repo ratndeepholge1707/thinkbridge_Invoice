@@ -1,0 +1,28 @@
+services:
+  mysql:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: invoice_db
+      MYSQL_USER: invoice_app
+      MYSQL_PASSWORD: InvoiceApp_123
+    volumes:
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    ports:
+      - "3306:3306"
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-proot"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  api:
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      ConnectionStrings__Default: Server=mysql;Port=3306;Database=invoice_db;User ID=invoice_app;Password=InvoiceApp_123;
+      ASPNETCORE_URLS: http://+:8080
+    depends_on:
+      mysql:
+        condition: service_healthy
