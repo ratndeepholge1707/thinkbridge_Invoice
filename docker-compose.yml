@@ -7,7 +7,7 @@ services:
       MYSQL_USER: invoice_app
       MYSQL_PASSWORD: InvoiceApp_123
     volumes:
-      - ./init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - ./backend/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
     ports:
       - "3306:3306"
     healthcheck:
@@ -17,7 +17,7 @@ services:
       retries: 20
 
   api:
-    build: .
+    build: ./backend
     ports:
       - "8080:8080"
     environment:

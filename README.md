@@ -1,19 +1,19 @@
 # Invoice viewer
 
-ASP.NET Core app that reads an invoice from MySQL and shows it in the browser. Swagger documents the API.
+The browser page lives in `frontend`. The ASP.NET Core API and MySQL setup live in `backend`.
 
-## Run with Docker
+## API
 
 ```bash
-docker compose up --build
+cd backend
+dotnet run
 ```
 
-- UI: http://localhost:8080
-- Swagger: http://localhost:8080/swagger
+Swagger: http://localhost:5080/swagger
 
-## Run locally
+The default connection string is in `backend/appsettings.json` and points at `127.0.0.1:3306`. Override it with `ConnectionStrings__Default` if MySQL is on another host or port. The API creates the tables and seed data on startup. `backend/init.sql` is the same schema for Docker.
 
-1. Start MySQL and create the database and user:
+Create the database user first:
 
 ```sql
 CREATE DATABASE IF NOT EXISTS invoice_db;
@@ -22,15 +22,22 @@ GRANT ALL PRIVILEGES ON invoice_db.* TO 'invoice_app'@'%';
 FLUSH PRIVILEGES;
 ```
 
-2. Apply `init.sql` (the app also creates the tables and seed data on startup).
+## UI
 
-3. Start the site:
+`frontend/config.js` sets the API address:
 
-```bash
-dotnet run
+```javascript
+window.INVOICE_API_BASE = "http://localhost:5080";
 ```
 
-- UI: http://localhost:5080
-- Swagger: http://localhost:5080/swagger
+Serve the `frontend` folder with any static file server and open `index.html`.
 
-The default connection string is in `appsettings.json` and points at `127.0.0.1:3306`. Override it with `ConnectionStrings__Default` if MySQL is on another host or port.
+## Docker
+
+From the repository root:
+
+```bash
+docker compose up --build
+```
+
+Swagger: http://localhost:8080/swagger

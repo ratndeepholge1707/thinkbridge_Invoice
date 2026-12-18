@@ -1,7 +1,8 @@
 document.addEventListener("DOMContentLoaded", function () {
     const container = document.getElementById("invoice-container");
 
-    fetch("/api/invoice")
+    var apiBase = (window.INVOICE_API_BASE || "").replace(/\/$/, "");
+    fetch(apiBase + "/api/invoice")
         .then(function (response) {
             if (!response.ok) {
                 throw new Error("Request failed with status " + response.status);
